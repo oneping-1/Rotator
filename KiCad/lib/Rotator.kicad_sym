@@ -75,7 +75,7 @@
 			)
 		)
 		(symbol "Lovely_Binary_ESP32-S3_1_1"
-			(pin bidirectional line
+			(pin passive line
 				(at -3.81 -30.48 90)
 				(length 2.54)
 				(name "GND"
@@ -93,7 +93,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -1.27 -30.48 90)
 				(length 2.54)
 				(name "GND"
@@ -453,7 +453,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 1.27 -30.48 90)
 				(length 2.54)
 				(name "GND"
@@ -471,7 +471,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -3.81 30.48 270)
 				(length 2.54)
 				(name "3V3"
@@ -489,7 +489,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -1.27 30.48 270)
 				(length 2.54)
 				(name "3V3"
@@ -831,7 +831,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 3.81 30.48 270)
 				(length 2.54)
 				(name "5V"
@@ -849,7 +849,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 3.81 -30.48 90)
 				(length 2.54)
 				(name "GND"
@@ -1087,10 +1087,10 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at -1.27 16.51 270)
+			(pin passive line
+				(at -1.27 -16.51 90)
 				(length 2.54)
-				(name "VM"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1106,9 +1106,9 @@
 				)
 			)
 			(pin power_in line
-				(at -1.27 -16.51 90)
+				(at 1.27 16.51 270)
 				(length 2.54)
-				(name "GND"
+				(name "VIO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1195,10 +1195,10 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 1.27 16.51 270)
+			(pin passive line
+				(at 1.27 -16.51 90)
 				(length 2.54)
-				(name "VIO"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1214,9 +1214,9 @@
 				)
 			)
 			(pin power_in line
-				(at 1.27 -16.51 90)
+				(at -1.27 16.51 270)
 				(length 2.54)
-				(name "GND"
+				(name "VM"
 					(effects
 						(font
 							(size 1.27 1.27)
