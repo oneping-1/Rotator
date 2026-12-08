@@ -2,12 +2,42 @@
 #include <WiFi.h>
 #include <ESPmDNS.h>
 #include "secrets.h"
+#include <Wire.h>
+#include <FastAccelStepper.h>
+
+FastAccelStepperEngine engine;
+FastAccelStepper *stepper = nullptr;
 
 WiFiServer server(4533);
 WiFiClient client;
 
 double azCurrent = 0;
+double azTarget = 0;
 double elCurrent = 0;
+double elTarget = 0;
+
+const float motorStepsPerRev = 200; // ?
+const float microsteps = 8.0; // ?
+const float gearRatio = 77.0 / 16.0;
+const float stepsPerDeg = motorStepsPerRev * microsteps * gearRatio / 360.0;
+
+
+int lineLen = 0;
+char lineBuffer[64];
+
+float readAS5600() {
+  Wire.beginTransmission(0x36);
+  Wire.write(0x0C);
+  Wire.endTransmission(false);
+  Wire.requestFrom(0x36, (uint8_t)2);
+
+  uint16_t high = Wire.read();
+  uint16_t low = Wire.read();
+  uint16_t raw = ((high << 8) | low) & 0x0FFF;
+
+  float degrees = raw * 360.0 / 4096.0;
+  return degrees;
+}
 
 void setupWifi() {
   WiFi.begin(WiFi_SSID, WiFi_PASS);
@@ -28,6 +58,39 @@ void setupWifi() {
   server.begin();
 }
 
+void setupTMC() {
+  engine.init();
+  stepper = engine.stepperConnectToPin(15);
+
+  if (!stepper) {
+    Serial.println("stepper failed to init");
+    return;
+  }
+
+  stepper->setDirectionPin(16);
+  stepper->setEnablePin(7);
+  stepper->setAutoEnable(true);
+
+  stepper->setSpeedInHz(2000);
+  stepper->setAcceleration(4000);
+
+  stepper->setCurrentPosition(0);
+}
+
+void moveToAz(double az) {
+  if (!stepper) {
+    return;
+  }
+
+  if (!stepper->isRunning()) {
+    azCurrent = readAS5600();
+    stepper->setCurrentPosition((int32_t)(azCurrent * stepsPerDeg));
+  }
+
+  int32_t targetSteps = (int32_t)(az * stepsPerDeg);
+  stepper->moveTo(targetSteps);
+}
+
 void handleLineBuffer(char *line) {
   // respond with current position
   if (line[0] == 'p') {
@@ -38,13 +101,14 @@ void handleLineBuffer(char *line) {
 
   // new target positions requested
   else if (line[0] == 'P') {
-    double azTarget;
-    double elTarget;
 
     if (sscanf(line+1, "%lf %lf", &azTarget, &elTarget) == 2) {
-      azCurrent = azTarget;
       elCurrent = elTarget;
-      Serial.printf("Gpredict requested %.2f %.2f\n", azTarget, elTarget);
+      // Serial.printf("Gpredict requested %.2f %.2f\n", azTarget, elTarget);
+      if (stepper) {
+        moveToAz(azTarget);
+      }
+
       client.print("RPRT 0\n");
     }
     else {
@@ -60,8 +124,6 @@ void handleLineBuffer(char *line) {
 }
 
 void loopWifi() {
-  int lineLen = 0;
-  char lineBuffer[64];
 
 
   if (!client || !client.connected()) {
@@ -99,10 +161,16 @@ void loopWifi() {
 
 void setup() {
   Serial.begin(115200);
+  Wire.begin(41, 42);
 
+  setupTMC();
   setupWifi();
+
+  azTarget = readAS5600();
 }
 
 void loop() {
   loopWifi();
+  azCurrent = readAS5600();
+  Serial.printf("%.1f %.1f\n", azCurrent, azTarget);
 }

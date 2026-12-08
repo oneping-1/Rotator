@@ -1,3 +1,3 @@
 #pragma once
-#define WIFI_SSID "your-network"
-#define WIFI_PASS "your-password"
+#define WiFi_SSID "your-network"
+#define WiFi_PASS "your-password"
